@@ -163,15 +163,15 @@ public class UserController {
     public BaseResponse<Page<User>> recommendUsers(long pageSize, long pageNum, HttpServletRequest request) {
         User loginUser = userService.getLoginUser(request);
         Page<User> userPage ;
-//        String redisKey = String.format("langbei:user:recommend:%s", loginUser.getId());
-//        Page<User> userPage = (Page<User>) redisTemplate.opsForValue().get(redisKey);
-//        if (userPage != null) {
-//            return ResultUtils.success(userPage);
-//        }
+        String redisKey = String.format("langbei:user:recommend:%s", loginUser.getId());
+        userPage = (Page<User>) redisTemplate.opsForValue().get(redisKey);
+        if (userPage != null) {
+            return ResultUtils.success(userPage);
+        }
 
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
         userPage = userService.page(new Page<>(pageNum, pageSize), queryWrapper);
-//        redisTemplate.opsForValue().set(redisKey, userPage, 30, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(redisKey, userPage, 30, TimeUnit.MINUTES);
         return ResultUtils.success(userPage);
     }
 
